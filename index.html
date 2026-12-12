@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Custom Soundboard — Tap. Play. Boom.</title>
+  <style>
+    :root {
+      --bg-deep: #0b1120;
+      --bg-mid: #131c31;
+      --surface: rgba(20, 29, 49, 0.78);
+      --surface-solid: #162038;
+      --surface-hover: rgba(33, 47, 78, 0.9);
+      --border: rgba(148, 163, 184, 0.16);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --cyan: #22d3ee;
+      --purple: #a855f7;
+      --magenta: #ec4899;
+      --gold: #fbbf24;
+      --danger: #f43f5e;
+      --radius-pill: 9999px;
+      --font: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: var(--font);
+      color: var(--text-main);
+      background-color: var(--bg-deep);
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Low-poly geometric background */
+    .poly-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(34, 211, 238, 0.12), transparent 42%),
+        radial-gradient(circle at 85% 15%, rgba(168, 85, 247, 0.14), transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(56, 189, 248, 0.08), transparent 50%),
+        linear-gradient(155deg, #0b1120 0%, #152038 50%, #0f172a 100%);
+      overflow: hidden;
+    }
+
+    .poly-bg svg {
+      width: 100%;
+      height: 100%;
+      opacity: 0.28;
+      display: block;
+    }
+
+    /* Sticky Top Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(11, 17, 32, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.06em;
+      background: linear-gradient(90deg, #22d3ee, #a855f7);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.48rem 0.9rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .pill-btn:hover {
+      background: var(--surface-hover);
+      border-color: rgba(148, 163, 184, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .pill-btn:active {
+      transform: scale(0.97);
+    }
+
+    .pill-btn.cyan {
+      background: rgba(34, 211, 238, 0.16);
+      border-color: rgba(34, 211, 238, 0.45);
+      color: #67e8f9;
+    }
+
+    .pill-btn.cyan:hover {
+      background: rgba(34, 211, 238, 0.26);
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.25);
+    }
+
+    .pill-btn.danger {
+      background: rgba(244, 63, 94, 0.15);
+      border-color: rgba(244, 63, 94, 0.4);
+      color: #fda4af;
+    }
+
+    .pill-btn.danger:hover {
+      background: rgba(244, 63, 94, 0.26);
+    }
+
+    .pill-btn.active {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.28), rgba(168, 85, 247, 0.28));
+      border-color: var(--cyan);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.25);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3.5rem;
+    }
+
+    /* Hero Section */
+    .hero {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.9rem, 4.5vw, 2.85rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.45rem;
+      background: linear-gradient(90deg, #f8fafc 0%, #67e8f9 55%, #c084fc 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      max-width: 560px;
+      margin: 0 auto 1.25rem;
+      line-height: 1.5;
+    }
+
+    /* Search & Surprise Row */
+    .search-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      max-width: 640px;
+      margin: 0 auto 1.15rem;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1 1 260px;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 0.95rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.72rem 2.4rem 0.72rem 2.6rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.94rem;
+      outline: none;
+      backdrop-filter: blur(8px);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: none;
+      padding: 0.2rem;
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    .clear-search.visible {
+      display: block;
+    }
+
+    .surprise-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.72rem 1.25rem;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: linear-gradient(135deg, var(--purple), var(--magenta));
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(168, 85, 247, 0.35);
+      transition: transform 0.14s ease, box-shadow 0.18s ease, filter 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .surprise-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(236, 72, 153, 0.42);
+    }
+
+    .surprise-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Voice Filter Bar */
+    .voice-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+
+    .voice-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-right: 0.25rem;
+    }
+
+    .voice-chip {
+      padding: 0.38rem 0.8rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .voice-chip:hover {
+      color: var(--text-main);
+      border-color: rgba(148, 163, 184, 0.4);
+    }
+
+    .voice-chip.active {
+      background: rgba(34, 211, 238, 0.2);
+      border-color: var(--cyan);
+      color: #67e8f9;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.2);
+    }
+
+    /* Sub-header Feed & Playback Bar */
+    .feed-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding: 0.65rem 0.9rem;
+      margin-bottom: 1.35rem;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+
+    .view-tabs {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 0.42rem 0.85rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn.active {
+      background: rgba(34, 211, 238, 0.18);
+      border-color: rgba(34, 211, 238, 0.45);
+      color: #67e8f9;
+    }
+
+    .feed-right {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .sound-count {
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Soundboard Grid */
+    .sound-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+      gap: 1.35rem 1rem;
+      justify-items: center;
+    }
+
+    @media (min-width: 768px) {
+      .sound-grid {
+        grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+        gap: 1.6rem 1.2rem;
+      }
+    }
+
+    .sound-card {
+      width: 100%;
+      max-width: 144px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+    }
+
+    .tile-btn {
+      position: relative;
+      width: 102px;
+      height: 102px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.14);
+      background: var(--tile-bg, linear-gradient(135deg, #1e293b, #0f172a));
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+      box-shadow: 0 10px 22px rgba(2, 6, 23, 0.45);
+      user-select: none;
+      overflow: hidden;
+    }
+
+    .tile-btn:hover {
+      transform: translateY(-4px) scale(1.04);
+      border-color: rgba(255, 255, 255, 0.4);
+      box-shadow: 0 14px 28px rgba(34, 211, 238, 0.22);
+    }
+
+    .tile-btn:active,
+    .tile-btn.playing {
+      transform: scale(0.94);
+      border-color: var(--cyan);
+      box-shadow: 0 0 24px rgba(34, 211, 238, 0.55);
+    }
+
+    .sound-card.featured .tile-btn {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.22), 0 10px 24px rgba(251, 191, 36, 0.25);
+      animation: goldPulse 2.4s infinite ease-in-out;
+    }
+
+    @keyframes goldPulse {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.22), 0 8px 20px rgba(251, 191, 36, 0.22); }
+      50% { box-shadow: 0 0 0 6px rgba(251, 191, 36, 0.32), 0 10px 28px rgba(251, 191, 36, 0.38); }
+    }
+
+    .featured-badge {
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+      color: #1e1b4b;
+      font-size: 0.64rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 0.14rem 0.5rem;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+    }
+
+    .tile-emoji {
+      font-size: 2.3rem;
+      line-height: 1;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
+      transition: transform 0.16s ease, opacity 0.16s ease;
+    }
+
+    .tile-hover-play {
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 17, 32, 0.52);
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      transition: opacity 0.16s ease;
+    }
+
+    .tile-btn:hover .tile-hover-play,
+    .tile-btn.playing .tile-hover-play {
+      opacity: 1;
+    }
+
+    .fav-btn {
+      position: absolute;
+      top: 4px;
+      right: 14px;
+      z-index: 4;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 0.78rem;
+      transition: transform 0.14s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .fav-btn:hover {
+      transform: scale(1.12);
+      color: #fda4af;
+    }
+
+    .fav-btn.active {
+      color: #f43f5e;
+      border-color: rgba(244, 63, 94, 0.5);
+    }
+
+    .tile-title {
+      margin-top: 0.55rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.28;
+      word-break: break-word;
+    }
+
+    .tile-meta {
+      margin-top: 0.15rem;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* Empty State */
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 3rem 1rem;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      color: var(--text-muted);
+    }
+
+    .empty-state.visible {
+      display: block;
+    }
+
+    /* Info Strip */
+    .info-section {
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1rem 1.1rem;
+    }
+
+    .info-card h3 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #67e8f9;
+      margin-bottom: 0.35rem;
+    }
+
+    .info-card p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      place-items: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.4rem;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .modal-header h2 {
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .close-modal {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.3rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0.2rem;
+    }
+
+    .form-group {
+      margin-bottom: 0.95rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.62rem 0.8rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(11, 17, 32, 0.7);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--cyan);
+    }
+
+    .emoji-picker {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .emoji-opt {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(11, 17, 32, 0.6);
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .emoji-opt.active {
+      border-color: var(--cyan);
+      background: rgba(34, 211, 238, 0.2);
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+      margin-top: 1.15rem;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 80;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      padding: 0.6rem 1.1rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="poly-bg" aria-hidden="true">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="none">
+      <polygon points="0,0 360,0 210,240" fill="#1e293b" />
+      <polygon points="360,0 740,0 520,260" fill="#0f172a" />
+      <polygon points="740,0 1200,0 980,220" fill="#1e293b" />
+      <polygon points="0,0 210,240 0,460" fill="#172554" />
+      <polygon points="210,240 520,260 350,520" fill="#1e1b4b" />
+      <polygon points="520,260 980,220 760,510" fill="#0f172a" />
+      <polygon points="980,220 1200,0 1200,480" fill="#172554" />
+      <polygon points="0,460 350,520 180,800 0,800" fill="#0f172a" />
+      <polygon points="350,520 760,510 580,800 180,800" fill="#1e293b" />
+      <polygon points="760,510 1200,480 1200,800 580,800" fill="#1e1b4b" />
+    </svg>
+  </div>
+
+  <!-- Sticky Top Navbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brandHome" role="button" tabindex="0" aria-label="Soundboard Home">
+        <div class="brand-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+        </div>
+        <span class="brand-text">SOUNDBOARD</span>
+      </div>
+
+      <div class="nav-actions">
+        <button class="pill-btn cyan" id="openUploadBtn" type="button">
+          <span>+</span> Add Sound
+        </button>
+        <button class="pill-btn danger" id="stopAllBtn" type="button">
+          Stop All
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <h1>Tap. Play. Boom.</h1>
+      <p>Your custom soundboard with real-time voice effects. Play the built-in synth clips or add your own MP3/WAV files.</p>
+
+      <!-- Search + Surprise Me -->
+      <div class="search-row">
+        <div class="search-wrap">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="searchInput" class="search-input" type="text" placeholder="Search sounds…" autocomplete="off" />
+          <button id="clearSearchBtn" class="clear-search" type="button" aria-label="Clear search">&times;</button>
+        </div>
+        <button id="surpriseBtn" class="surprise-btn" type="button">
+          ✨ Surprise Me
+        </button>
+      </div>
+
+      <!-- Voice Effects Bar -->
+      <div class="voice-bar" role="group" aria-label="Voice effects">
+        <span class="voice-label">Voice:</span>
+        <button class="voice-chip active" data-effect="normal" type="button">Normal</button>
+        <button class="voice-chip" data-effect="fast" type="button">Fast</button>
+        <button class="voice-chip" data-effect="robot" type="button">Robot</button>
+        <button class="voice-chip" data-effect="deep" type="button">Deep Voice</button>
+        <button class="voice-chip" data-effect="chipmunk" type="button">Chipmunk</button>
+        <button class="voice-chip" data-effect="echo" type="button">Echo</button>
+        <button class="voice-chip" data-effect="distort" type="button">Distort</button>
+        <button class="voice-chip" data-effect="alien" type="button">Alien</button>
+      </div>
+    </section>
+
+    <!-- Feed & Playback Controls -->
+    <section class="feed-bar">
+      <div class="view-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="all" type="button">Home</button>
+        <button class="tab-btn" data-tab="favorites" type="button">Favorites</button>
+        <button class="tab-btn" data-tab="uploads" type="button">My Uploads</button>
+      </div>
+      <div class="feed-right">
+        <button class="pill-btn" id="loopToggleBtn" type="button" aria-pressed="false">
+          Loop: Off
+        </button>
+        <span class="sound-count" id="soundCount">0 sounds</span>
+      </div>
+    </section>
+
+    <!-- Soundboard Grid -->
+    <section id="soundGrid" class="sound-grid" aria-live="polite"></section>
+
+    <div id="emptyState" class="empty-state">
+      <p>No sounds yet. Click <strong>+ Add Sound</strong> to load an MP3, WAV, or OGG file, or add your own entries to the <code>sounds</code> list.</p>
+    </div>
+
+    <!-- How It Works Cards -->
+    <section class="info-section">
+      <div class="info-grid">
+        <div class="info-card">
+          <h3>1. Tap to Play</h3>
+          <p>Click any circular pad for instant playback. Hit <strong>Stop All</strong> anytime to silence active clips.</p>
+        </div>
+        <div class="info-card">
+          <h3>2. Voice Effects</h3>
+          <p>Pick a preset like <strong>Robot</strong>, <strong>Chipmunk</strong>, or <strong>Echo</strong> to transform clips in real time.</p>
+        </div>
+        <div class="info-card">
+          <h3>3. Save Favorites</h3>
+          <p>Click the heart icon on any tile to pin your go-to sounds under the <strong>Favorites</strong> tab.</p>
+        </div>
+        <div class="info-card">
+          <h3>4. Add Your Own</h3>
+          <p>Use <strong>+ Add Sound</strong> to load local MP3, WAV, or OGG files directly in your browser.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add Sound Modal -->
+  <div id="uploadModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add Custom Sound</h2>
+        <button id="closeModalBtn" class="close-modal" type="button" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="uploadForm">
+        <div class="form-group">
+          <label for="soundFileInput">Audio File (MP3, WAV, OGG)</label>
+          <input id="soundFileInput" class="form-control" type="file" accept="audio/*" required />
+        </div>
+        <div class="form-group">
+          <label for="soundNameInput">Sound Name</label>
+          <input id="soundNameInput" class="form-control" type="text" placeholder="e.g. Victory Airhorn" maxlength="28" required />
+        </div>
+        <div class="form-group">
+          <label>Pick an Icon</label>
+          <div class="emoji-picker" id="emojiPicker">
+            <button type="button" class="emoji-opt active" data-emoji="🎵">🎵</button>
+            <button type="button" class="emoji-opt" data-emoji="💥">💥</button>
+            <button type="button" class="emoji-opt" data-emoji="📣">📣</button>
+            <button type="button" class="emoji-opt" data-emoji="🎮">🎮</button>
+            <button type="button" class="emoji-opt" data-emoji="🚀">🚀</button>
+            <button type="button" class="emoji-opt" data-emoji="😂">😂</button>
+            <button type="button" class="emoji-opt" data-emoji="⚡">⚡</button>
+            <button type="button" class="emoji-opt" data-emoji="🔥">🔥</button>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="pill-btn" id="cancelUploadBtn">Cancel</button>
+          <button type="submit" class="pill-btn cyan">Add to Board</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      let audioCtx = null;
+
+      function getAudioContext() {
+        if (!audioCtx) {
+          audioCtx = new AudioCtx();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      }
+
+      const sounds = [
+	{ id: 'miguel-miguel', title: 'Miguel', emoji: '✌️', bg: 'linear-gradient(135deg, #64748b, #334155)', featured: true, custom: false, url: 'audio/miguel-miguel_Pz1fFxi.mp3' },
+        { id: 'metal-pipe', title: 'Metal Pipe Clang', emoji: '🔧', bg: 'linear-gradient(135deg, #64748b, #334155)', featured: false, custom: false, url: 'audio/metal-pipe-clang.mp3' },
+        { id: 'applepay', title: 'Apple Pay', emoji: '💳', bg: 'linear-gradient(135deg, #10b981, #059669)', featured: false, custom: false, url: 'audio/applepay.mp3' },
+        { id: 'drive-funky', title: 'Drive a Funky', emoji: '🚗', bg: 'linear-gradient(135deg, #f59e0b, #d97706)', featured: false, custom: false, url: 'audio/drive-a-funky-ehhhh.mp3' },
+        { id: 'gut-genug', title: 'Du Bist Gut Genug', emoji: '🎵', bg: 'linear-gradient(135deg, #38bdf8, #818cf8)', featured: false, custom: false, url: 'audio/du-bist-gut-genug.mp3' },
+        { id: 'boneless-wing', title: 'Boneless Wing', emoji: '🍗', bg: 'linear-gradient(135deg, #f97316, #ef4444)', featured: false, custom: false, url: 'audio/he-took-a-bite-of-a-boneless-wing-song.mp3' },
+        { id: 'hey-verity', title: "Hey It's Verity", emoji: '👋', bg: 'linear-gradient(135deg, #ec4899, #9333ea)', featured: false, custom: false, url: 'audio/hey-its-me-its-verity.mp3' },
+        { id: 'cant-do-nathan', title: "Can't Do Nathan", emoji: '🎮', bg: 'linear-gradient(135deg, #22d3ee, #0284c7)', featured: false, custom: false, url: 'audio/i-cant-do-nathan.mp3' },
+        { id: 'la-peace', title: "That's Not Peace", emoji: '✌️', bg: 'linear-gradient(135deg, #8b5cf6, #6d28d9)', featured: false, custom: false, url: 'audio/kai-cenat-la-peace.mp3' },
+        { id: 'tiki-tiki', title: 'Tiki Tiki Phonk', emoji: '🗿', bg: 'linear-gradient(135deg, #f43f5e, #fb923c)', featured: false, custom: false, url: 'audio/tiki-tiki-phonk.mp3' }
+      ];
+
+      let favorites = new Set();
+      try {
+        const saved = JSON.parse(localStorage.getItem('custom_soundboard_favs') || '[]');
+        if (Array.isArray(saved)) favorites = new Set(saved);
+      } catch (e) {}
+
+      function saveFavorites() {
+        try {
+          localStorage.setItem('custom_soundboard_favs', JSON.stringify(Array.from(favorites)));
+        } catch (e) {}
+      }
+
+      let currentEffect = 'normal';
+      let currentTab = 'all';
+      let searchQuery = '';
+      let loopEnabled = false;
+      let selectedEmoji = '🎵';
+      const activeNodes = new Map(); // id -> { stop: fn }
+
+      const soundGrid = document.getElementById('soundGrid');
+      const emptyState = document.getElementById('emptyState');
+      const soundCount = document.getElementById('soundCount');
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      const loopToggleBtn = document.getElementById('loopToggleBtn');
+      const toastEl = document.getElementById('toast');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      }
+
+      function makeDistortionCurve(amount) {
+        const n = 44100;
+        const curve = new Float32Array(n);
+        const deg = Math.PI / 180;
+        for (let i = 0; i < n; i++) {
+          const x = (i * 2) / n - 1;
+          curve[i] = ((3 + amount) * x * 20 * deg) / (Math.PI + amount * Math.abs(x));
+        }
+        return curve;
+      }
+
+      function stopSound(id) {
+        const handle = activeNodes.get(id);
+        if (handle) {
+          handle.stop();
+          activeNodes.delete(id);
+        }
+        const btn = document.querySelector(`.tile-btn[data-id="${id}"]`);
+        if (btn) btn.classList.remove('playing');
+      }
+
+      function stopAllSounds() {
+        for (const id of Array.from(activeNodes.keys())) {
+          stopSound(id);
+        }
+      }
+
+      async function playSound(sound) {
+        const ctx = getAudioContext();
+        stopSound(sound.id);
+
+        if (!sound.buffer && sound.url) {
+          try {
+            const res = await fetch(sound.url);
+            if (!res.ok) throw new Error('Fetch failed');
+            const arr = await res.arrayBuffer();
+            sound.buffer = await ctx.decodeAudioData(arr);
+          } catch (err) {
+            showToast(`Could not load "${sound.title}"`);
+            return;
+          }
+        }
+        if (!sound.buffer) return;
+
+        const source = ctx.createBufferSource();
+        source.buffer = sound.buffer;
+        source.loop = loopEnabled;
+
+        const masterGain = ctx.createGain();
+        masterGain.gain.value = 0.85;
+
+        let lastNode = source;
+        const extraStoppers = [];
+
+        if (currentEffect === 'fast') {
+          source.playbackRate.value = 1.45;
+        } else if (currentEffect === 'deep') {
+          source.playbackRate.value = 0.72;
+        } else if (currentEffect === 'chipmunk') {
+          source.playbackRate.value = 1.75;
+        } else if (currentEffect === 'robot') {
+          const osc = ctx.createOscillator();
+          osc.type = 'square';
+          osc.frequency.value = 55;
+          const modGain = ctx.createGain();
+          modGain.gain.value = 0.5;
+          osc.connect(modGain.gain);
+          osc.start();
+          extraStoppers.push(() => { try { osc.stop(); } catch (e) {} });
+          lastNode.connect(modGain);
+          lastNode = modGain;
+        } else if (currentEffect === 'alien') {
+          source.playbackRate.value = 1.15;
+          const osc = ctx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.value = 28;
+          const oscGain = ctx.createGain();
+          oscGain.gain.value = 180;
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = 900;
+          filter.Q.value = 4;
+          osc.connect(oscGain);
+          oscGain.connect(filter.frequency);
+          osc.start();
+          extraStoppers.push(() => { try { osc.stop(); } catch (e) {} });
+          lastNode.connect(filter);
+          lastNode = filter;
+        } else if (currentEffect === 'distort') {
+          const shaper = ctx.createWaveShaper();
+          shaper.curve = makeDistortionCurve(120);
+          shaper.oversample = '2x';
+          lastNode.connect(shaper);
+          lastNode = shaper;
+        } else if (currentEffect === 'echo') {
+          const delay = ctx.createDelay();
+          delay.delayTime.value = 0.22;
+          const feedback = ctx.createGain();
+          feedback.gain.value = 0.42;
+          delay.connect(feedback);
+          feedback.connect(delay);
+          lastNode.connect(delay);
+          delay.connect(masterGain);
+        }
+
+        lastNode.connect(masterGain);
+        masterGain.connect(ctx.destination);
+
+        const btn = document.querySelector(`.tile-btn[data-id="${sound.id}"]`);
+        if (btn) btn.classList.add('playing');
+
+        let stopped = false;
+        const cleanup = () => {
+          if (stopped) return;
+          stopped = true;
+          try { source.stop(); } catch (e) {}
+          extraStoppers.forEach((fn) => fn());
+          activeNodes.delete(sound.id);
+          const curBtn = document.querySelector(`.tile-btn[data-id="${sound.id}"]`);
+          if (curBtn) curBtn.classList.remove('playing');
+        };
+
+        activeNodes.set(sound.id, { stop: cleanup });
+        source.onended = cleanup;
+        source.start(0);
+      }
+
+      function getFilteredSounds() {
+        return sounds.filter((s) => {
+          if (currentTab === 'favorites' && !favorites.has(s.id)) return false;
+          if (currentTab === 'uploads' && !s.custom) return false;
+          if (searchQuery && !s.title.toLowerCase().includes(searchQuery)) return false;
+          return true;
+        });
+      }
+
+      function renderGrid() {
+        const list = getFilteredSounds();
+        soundCount.textContent = `${list.length} ${list.length === 1 ? 'sound' : 'sounds'}`;
+
+        if (list.length === 0) {
+          soundGrid.innerHTML = '';
+          emptyState.classList.add('visible');
+          return;
+        }
+
+        emptyState.classList.remove('visible');
+        soundGrid.innerHTML = list.map((s) => {
+          const isFav = favorites.has(s.id);
+          const isPlaying = activeNodes.has(s.id);
+          return `
+            <article class="sound-card ${s.featured ? 'featured' : ''}">
+              ${s.featured ? '<span class="featured-badge">⭐ FEATURED</span>' : ''}
+              <button class="fav-btn ${isFav ? 'active' : ''}" data-fav="${s.id}" type="button" aria-label="Favorite ${s.title}">
+                ${isFav ? '♥' : '♡'}
+              </button>
+              <button class="tile-btn ${isPlaying ? 'playing' : ''}" data-id="${s.id}" type="button" style="--tile-bg: ${s.bg}">
+                <span class="tile-emoji">${s.emoji}</span>
+                <span class="tile-hover-play">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="#fff">
+                    <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                  </svg>
+                </span>
+              </button>
+              <div class="tile-title">${s.title}</div>
+              <div class="tile-meta">${s.custom ? 'Uploaded' : 'Built-in'}</div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      // Event Delegation on Sound Grid
+      soundGrid.addEventListener('click', (e) => {
+        const favBtn = e.target.closest('.fav-btn');
+        if (favBtn) {
+          const id = favBtn.dataset.fav;
+          if (favorites.has(id)) {
+            favorites.delete(id);
+          } else {
+            favorites.add(id);
+          }
+          saveFavorites();
+          renderGrid();
+          return;
+        }
+
+        const tileBtn = e.target.closest('.tile-btn');
+        if (tileBtn) {
+          const id = tileBtn.dataset.id;
+          const sound = sounds.find((s) => s.id === id);
+          if (sound) playSound(sound);
+        }
+      });
+
+      // Search
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value.trim().toLowerCase();
+        clearSearchBtn.classList.toggle('visible', searchQuery.length > 0);
+        renderGrid();
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        searchQuery = '';
+        clearSearchBtn.classList.remove('visible');
+        renderGrid();
+      });
+
+      // Surprise Me
+      document.getElementById('surpriseBtn').addEventListener('click', () => {
+        const pool = getFilteredSounds();
+        const list = pool.length ? pool : sounds;
+        if (!list.length) {
+          showToast('Add a sound first!');
+          return;
+        }
+        const pick = list[Math.floor(Math.random() * list.length)];
+        if (pick) {
+          playSound(pick);
+          showToast(`Playing: ${pick.title}`);
+        }
+      });
+
+      // Voice Effects
+      document.querySelectorAll('.voice-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          document.querySelectorAll('.voice-chip').forEach((c) => c.classList.remove('active'));
+          chip.classList.add('active');
+          currentEffect = chip.dataset.effect;
+          showToast(`Voice effect: ${chip.textContent}`);
+        });
+      });
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach((t) => t.classList.remove('active'));
+          tab.classList.add('active');
+          currentTab = tab.dataset.tab;
+          renderGrid();
+        });
+      });
+
+      // Brand Home Reset
+      document.getElementById('brandHome').addEventListener('click', () => {
+        currentTab = 'all';
+        searchInput.value = '';
+        searchQuery = '';
+        clearSearchBtn.classList.remove('visible');
+        document.querySelectorAll('.tab-btn').forEach((t) => t.classList.toggle('active', t.dataset.tab === 'all'));
+        renderGrid();
+      });
+
+      // Loop Toggle & Stop All
+      loopToggleBtn.addEventListener('click', () => {
+        loopEnabled = !loopEnabled;
+        loopToggleBtn.textContent = `Loop: ${loopEnabled ? 'On' : 'Off'}`;
+        loopToggleBtn.classList.toggle('active', loopEnabled);
+        loopToggleBtn.setAttribute('aria-pressed', String(loopEnabled));
+      });
+
+      document.getElementById('stopAllBtn').addEventListener('click', () => {
+        stopAllSounds();
+        showToast('Stopped all sounds');
+      });
+
+      // Upload Modal
+      const uploadModal = document.getElementById('uploadModal');
+      const openUploadBtn = document.getElementById('openUploadBtn');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const cancelUploadBtn = document.getElementById('cancelUploadBtn');
+      const uploadForm = document.getElementById('uploadForm');
+      const soundFileInput = document.getElementById('soundFileInput');
+      const soundNameInput = document.getElementById('soundNameInput');
+
+      function closeUploadModal() {
+        uploadModal.classList.remove('open');
+        uploadForm.reset();
+      }
+
+      openUploadBtn.addEventListener('click', () => uploadModal.classList.add('open'));
+      closeModalBtn.addEventListener('click', closeUploadModal);
+      cancelUploadBtn.addEventListener('click', closeUploadModal);
+      uploadModal.addEventListener('click', (e) => {
+        if (e.target === uploadModal) closeUploadModal();
+      });
+
+      soundFileInput.addEventListener('change', () => {
+        const file = soundFileInput.files[0];
+        if (file && !soundNameInput.value.trim()) {
+          soundNameInput.value = file.name.replace(/\.[^/.]+$/, '').slice(0, 28);
+        }
+      });
+
+      document.getElementById('emojiPicker').addEventListener('click', (e) => {
+        const opt = e.target.closest('.emoji-opt');
+        if (!opt) return;
+        document.querySelectorAll('.emoji-opt').forEach((b) => b.classList.remove('active'));
+        opt.classList.add('active');
+        selectedEmoji = opt.dataset.emoji;
+      });
+
+      const customGradients = [
+        'linear-gradient(135deg, #22d3ee, #3b82f6)',
+        'linear-gradient(135deg, #a855f7, #ec4899)',
+        'linear-gradient(135deg, #f97316, #ef4444)',
+        'linear-gradient(135deg, #10b981, #14b8a6)'
+      ];
+
+      uploadForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const file = soundFileInput.files[0];
+        const name = soundNameInput.value.trim();
+        if (!file || !name) return;
+
+        try {
+          const ctx = getAudioContext();
+          const arrayBuffer = await file.arrayBuffer();
+          const decoded = await ctx.decodeAudioData(arrayBuffer);
+          const id = 'custom_' + Date.now();
+          sounds.unshift({
+            id,
+            title: name,
+            emoji: selectedEmoji,
+            bg: customGradients[sounds.length % customGradients.length],
+            featured: false,
+            custom: true,
+            buffer: decoded
+          });
+          closeUploadModal();
+          renderGrid();
+          showToast(`Added "${name}" to board!`);
+        } catch (err) {
+          showToast('Could not decode that audio file.');
+        }
+      });
+
+      renderGrid();
+    })();
+  </script>
+</body>
+</html>
