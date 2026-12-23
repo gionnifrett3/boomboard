@@ -3,59 +3,70 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Custom Soundboard — Tap. Play. Boom.</title>
+  <title>boomboard — tap. play. boom.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-deep: #0b1120;
-      --bg-mid: #131c31;
-      --surface: rgba(20, 29, 49, 0.78);
-      --surface-solid: #162038;
-      --surface-hover: rgba(33, 47, 78, 0.9);
-      --border: rgba(148, 163, 184, 0.16);
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-      --cyan: #22d3ee;
-      --purple: #a855f7;
-      --magenta: #ec4899;
+      --bg-deep: #08080a;
+      --bg-mid: #0c0c0f;
+      --surface: rgba(17, 17, 20, 0.9);
+      --surface-solid: #111114;
+      --surface-hover: #18181d;
+      --border: rgba(255, 255, 255, 0.075);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text-main: #fafafa;
+      --text-muted: #a1a1aa;
+      --text-dim: #71717a;
+      --accent: #fafafa;
+      --accent-ink: #09090b;
       --gold: #fbbf24;
       --danger: #f43f5e;
       --radius-pill: 9999px;
-      --font: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
       min-height: 100%;
       font-family: var(--font);
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
       color: var(--text-main);
       background-color: var(--bg-deep);
       overflow-x: hidden;
-      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-transform: lowercase;
     }
+    body * { text-transform: lowercase !important; }
+    input, textarea, select, code { text-transform: none !important; }
+    ::placeholder { text-transform: lowercase !important; }
 
-    /* Low-poly geometric background */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.24); }
+
+    /* Obsidian spotlight + faint hairline grid (matches cool math games v3.1) */
     .poly-bg {
       position: fixed;
       inset: 0;
       z-index: -1;
-      background:
-        radial-gradient(circle at 15% 20%, rgba(34, 211, 238, 0.12), transparent 42%),
-        radial-gradient(circle at 85% 15%, rgba(168, 85, 247, 0.14), transparent 45%),
-        radial-gradient(circle at 50% 85%, rgba(56, 189, 248, 0.08), transparent 50%),
-        linear-gradient(155deg, #0b1120 0%, #152038 50%, #0f172a 100%);
-      overflow: hidden;
-    }
-
-    .poly-bg svg {
-      width: 100%;
-      height: 100%;
-      opacity: 0.28;
-      display: block;
+      background-color: #08080a;
+      background-image:
+        radial-gradient(ellipse 75% 38% at 50% -12%, rgba(255, 255, 255, 0.07) 0%, transparent 68%),
+        radial-gradient(circle at 85% 18%, rgba(255, 255, 255, 0.025) 0%, transparent 40%),
+        linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+      background-position: center top, center top, -1px -1px, -1px -1px;
     }
 
     /* Sticky Top Navigation */
@@ -63,16 +74,16 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      background: rgba(11, 17, 32, 0.82);
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      background: rgba(8, 8, 10, 0.78);
       border-bottom: 1px solid var(--border);
     }
 
     .topbar-inner {
-      max-width: 1200px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 0.75rem 1rem;
+      padding: 0.75rem 1.25rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -83,30 +94,34 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.6rem;
+      gap: 0.65rem;
       text-decoration: none;
       cursor: pointer;
     }
 
     .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: #fafafa;
+      color: #09090b;
       display: grid;
       place-items: center;
-      box-shadow: 0 0 18px rgba(34, 211, 238, 0.35);
       flex-shrink: 0;
     }
 
     .brand-text {
-      font-weight: 800;
-      font-size: 1.15rem;
-      letter-spacing: 0.06em;
-      background: linear-gradient(90deg, #22d3ee, #a855f7);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+      font-weight: 700;
+      font-size: 0.98rem;
+      letter-spacing: -0.02em;
+      color: #fafafa;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--text-dim);
+      margin-left: 0.25rem;
     }
 
     .nav-actions {
@@ -120,87 +135,100 @@
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
-      padding: 0.48rem 0.9rem;
-      border-radius: var(--radius-pill);
+      padding: 0.46rem 0.88rem;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.045);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      color: #d4d4d8;
       font-family: inherit;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
-      transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
       white-space: nowrap;
     }
 
     .pill-btn:hover {
-      background: var(--surface-hover);
-      border-color: rgba(148, 163, 184, 0.35);
-      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--border-strong);
+      color: #fafafa;
     }
 
     .pill-btn:active {
       transform: scale(0.97);
     }
 
-    .pill-btn.cyan {
-      background: rgba(34, 211, 238, 0.16);
-      border-color: rgba(34, 211, 238, 0.45);
-      color: #67e8f9;
+    .pill-btn.primary,
+    .pill-btn.active {
+      background: #fafafa;
+      border-color: #fafafa;
+      color: #09090b;
+      box-shadow: none;
     }
 
-    .pill-btn.cyan:hover {
-      background: rgba(34, 211, 238, 0.26);
-      box-shadow: 0 0 14px rgba(34, 211, 238, 0.25);
+    .pill-btn.primary:hover,
+    .pill-btn.active:hover {
+      background: #e4e4e7;
+      border-color: #e4e4e7;
+      color: #09090b;
     }
 
     .pill-btn.danger {
-      background: rgba(244, 63, 94, 0.15);
-      border-color: rgba(244, 63, 94, 0.4);
+      background: rgba(244, 63, 94, 0.1);
+      border-color: rgba(244, 63, 94, 0.3);
       color: #fda4af;
+      box-shadow: none;
     }
 
     .pill-btn.danger:hover {
-      background: rgba(244, 63, 94, 0.26);
-    }
-
-    .pill-btn.active {
-      background: linear-gradient(135deg, rgba(34, 211, 238, 0.28), rgba(168, 85, 247, 0.28));
-      border-color: var(--cyan);
-      color: #fff;
-      box-shadow: 0 0 14px rgba(34, 211, 238, 0.25);
+      background: rgba(244, 63, 94, 0.2);
+      border-color: rgba(244, 63, 94, 0.48);
+      color: #ffe4e6;
     }
 
     /* Main Container */
     .container {
-      max-width: 1200px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 1.5rem 1rem 3.5rem;
+      padding: 2.25rem 1.25rem 4rem;
     }
 
     /* Hero Section */
     .hero {
       text-align: center;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.24rem 0.65rem;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: #d4d4d8;
+      font-size: 0.72rem;
+      font-weight: 600;
+      margin-bottom: 0.9rem;
     }
 
     .hero h1 {
-      font-size: clamp(1.9rem, 4.5vw, 2.85rem);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      margin-bottom: 0.45rem;
-      background: linear-gradient(90deg, #f8fafc 0%, #67e8f9 55%, #c084fc 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+      font-size: clamp(2rem, 4.6vw, 3rem);
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+      margin-bottom: 0.55rem;
+      color: #fafafa;
     }
 
     .hero p {
       color: var(--text-muted);
-      font-size: 0.96rem;
-      max-width: 560px;
-      margin: 0 auto 1.25rem;
-      line-height: 1.5;
+      font-size: 0.94rem;
+      max-width: 520px;
+      margin: 0 auto 1.45rem;
+      line-height: 1.55;
     }
 
     /* Search & Surprise Row */
@@ -208,8 +236,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 0.65rem;
-      max-width: 640px;
+      gap: 0.6rem;
+      max-width: 600px;
       margin: 0 auto 1.15rem;
       flex-wrap: wrap;
     }
@@ -224,31 +252,31 @@
       left: 0.95rem;
       top: 50%;
       transform: translateY(-50%);
-      color: var(--text-muted);
+      color: var(--text-dim);
       pointer-events: none;
     }
 
     .search-input {
       width: 100%;
-      padding: 0.72rem 2.4rem 0.72rem 2.6rem;
-      border-radius: var(--radius-pill);
+      padding: 0.7rem 2.3rem 0.7rem 2.55rem;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: var(--surface-solid);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
       color: var(--text-main);
       font-family: inherit;
-      font-size: 0.94rem;
+      font-size: 0.9rem;
       outline: none;
-      backdrop-filter: blur(8px);
-      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
     }
 
     .search-input::placeholder {
-      color: var(--text-muted);
+      color: var(--text-dim);
     }
 
     .search-input:focus {
-      border-color: var(--cyan);
-      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
+      border-color: rgba(255, 255, 255, 0.28);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06);
     }
 
     .clear-search {
@@ -258,88 +286,80 @@
       transform: translateY(-50%);
       background: transparent;
       border: none;
-      color: var(--text-muted);
+      color: var(--text-dim);
       cursor: pointer;
       display: none;
       padding: 0.2rem;
-      font-size: 1rem;
+      font-size: 1.05rem;
       line-height: 1;
     }
 
-    .clear-search.visible {
-      display: block;
-    }
+    .clear-search:hover { color: #fafafa; }
+    .clear-search.visible { display: block; }
 
     .surprise-btn {
       display: inline-flex;
       align-items: center;
-      gap: 0.45rem;
-      padding: 0.72rem 1.25rem;
-      border-radius: var(--radius-pill);
+      gap: 0.4rem;
+      padding: 0.7rem 1.15rem;
+      border-radius: 12px;
       border: none;
-      background: linear-gradient(135deg, var(--purple), var(--magenta));
-      color: #fff;
+      background: #fafafa;
+      color: #09090b;
       font-family: inherit;
-      font-size: 0.92rem;
-      font-weight: 700;
+      font-size: 0.88rem;
+      font-weight: 600;
       cursor: pointer;
-      box-shadow: 0 6px 20px rgba(168, 85, 247, 0.35);
-      transition: transform 0.14s ease, box-shadow 0.18s ease, filter 0.18s ease;
+      transition: transform 0.12s ease, background 0.15s ease;
       white-space: nowrap;
     }
 
-    .surprise-btn:hover {
-      filter: brightness(1.08);
-      transform: translateY(-1px);
-      box-shadow: 0 8px 24px rgba(236, 72, 153, 0.42);
-    }
-
-    .surprise-btn:active {
-      transform: scale(0.97);
-    }
+    .surprise-btn:hover { background: #e4e4e7; }
+    .surprise-btn:active { transform: scale(0.97); }
 
     /* Voice Filter Bar */
     .voice-bar {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 0.45rem;
+      gap: 0.4rem;
       flex-wrap: wrap;
       margin-bottom: 1.5rem;
     }
 
     .voice-label {
-      font-size: 0.82rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-      margin-right: 0.25rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: lowercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      margin-right: 0.2rem;
     }
 
     .voice-chip {
-      padding: 0.38rem 0.8rem;
-      border-radius: var(--radius-pill);
+      padding: 0.36rem 0.78rem;
+      border-radius: 9px;
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: rgba(255, 255, 255, 0.035);
       color: var(--text-muted);
       font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 600;
+      font-size: 0.78rem;
+      font-weight: 500;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
     }
 
     .voice-chip:hover {
-      color: var(--text-main);
-      border-color: rgba(148, 163, 184, 0.4);
+      color: #fafafa;
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--border-strong);
     }
 
     .voice-chip.active {
-      background: rgba(34, 211, 238, 0.2);
-      border-color: var(--cyan);
-      color: #67e8f9;
-      box-shadow: 0 0 12px rgba(34, 211, 238, 0.2);
+      background: #fafafa;
+      border-color: #fafafa;
+      color: #09090b;
+      font-weight: 600;
     }
 
     /* Sub-header Feed & Playback Bar */
@@ -349,43 +369,43 @@
       justify-content: space-between;
       gap: 0.75rem;
       flex-wrap: wrap;
-      padding: 0.65rem 0.9rem;
-      margin-bottom: 1.35rem;
-      border-radius: 16px;
-      background: var(--surface);
+      padding: 0.55rem 0.75rem;
+      margin-bottom: 1.5rem;
+      border-radius: 13px;
+      background: rgba(17, 17, 21, 0.92);
       border: 1px solid var(--border);
-      backdrop-filter: blur(10px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
     }
 
     .view-tabs {
       display: flex;
       align-items: center;
-      gap: 0.4rem;
+      gap: 0.25rem;
       flex-wrap: wrap;
     }
 
     .tab-btn {
-      padding: 0.42rem 0.85rem;
-      border-radius: var(--radius-pill);
+      padding: 0.4rem 0.82rem;
+      border-radius: 8px;
       border: 1px solid transparent;
       background: transparent;
       color: var(--text-muted);
       font-family: inherit;
-      font-size: 0.84rem;
-      font-weight: 600;
+      font-size: 0.82rem;
+      font-weight: 500;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: background 0.14s ease, color 0.14s ease;
     }
 
     .tab-btn:hover {
-      color: var(--text-main);
-      background: rgba(255, 255, 255, 0.05);
+      color: #fafafa;
+      background: rgba(255, 255, 255, 0.055);
     }
 
     .tab-btn.active {
-      background: rgba(34, 211, 238, 0.18);
-      border-color: rgba(34, 211, 238, 0.45);
-      color: #67e8f9;
+      background: #fafafa;
+      color: #09090b;
+      font-weight: 600;
     }
 
     .feed-right {
@@ -395,109 +415,111 @@
     }
 
     .sound-count {
-      font-size: 0.83rem;
-      font-weight: 600;
-      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-dim);
+      padding-right: 0.25rem;
     }
 
     /* Soundboard Grid */
     .sound-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
-      gap: 1.35rem 1rem;
-      justify-items: center;
+      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+      gap: 1.15rem;
     }
 
     @media (min-width: 768px) {
       .sound-grid {
-        grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
-        gap: 1.6rem 1.2rem;
+        grid-template-columns: repeat(auto-fill, minmax(146px, 1fr));
+        gap: 1.25rem;
       }
     }
 
     .sound-card {
-      width: 100%;
-      max-width: 144px;
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      position: relative;
+      padding: 1.15rem 0.75rem 0.95rem;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(24, 24, 28, 0.88) 0%, rgba(16, 16, 19, 0.94) 100%);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 4px 14px rgba(0, 0, 0, 0.28);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .sound-card:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(180deg, rgba(34, 34, 40, 0.96) 0%, rgba(22, 22, 27, 0.98) 100%);
+      border-color: rgba(255, 255, 255, 0.2);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 12px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    .sound-card.featured {
+      border-color: rgba(251, 191, 36, 0.4);
+      box-shadow: inset 0 1px 0 rgba(251, 191, 36, 0.15), 0 6px 20px rgba(0, 0, 0, 0.35);
     }
 
     .tile-btn {
       position: relative;
-      width: 102px;
-      height: 102px;
+      width: 82px;
+      height: 82px;
       border-radius: 50%;
-      border: 3px solid rgba(255, 255, 255, 0.14);
-      background: var(--tile-bg, linear-gradient(135deg, #1e293b, #0f172a));
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      background: var(--tile-bg, linear-gradient(135deg, #27272a, #18181b));
       display: grid;
       place-items: center;
       cursor: pointer;
-      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
-      box-shadow: 0 10px 22px rgba(2, 6, 23, 0.45);
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.16), 0 8px 18px rgba(0, 0, 0, 0.42);
       user-select: none;
       overflow: hidden;
     }
 
     .tile-btn:hover {
-      transform: translateY(-4px) scale(1.04);
-      border-color: rgba(255, 255, 255, 0.4);
-      box-shadow: 0 14px 28px rgba(34, 211, 238, 0.22);
+      transform: scale(1.05);
+      border-color: rgba(255, 255, 255, 0.45);
     }
 
     .tile-btn:active,
     .tile-btn.playing {
-      transform: scale(0.94);
-      border-color: var(--cyan);
-      box-shadow: 0 0 24px rgba(34, 211, 238, 0.55);
-    }
-
-    .sound-card.featured .tile-btn {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.22), 0 10px 24px rgba(251, 191, 36, 0.25);
-      animation: goldPulse 2.4s infinite ease-in-out;
-    }
-
-    @keyframes goldPulse {
-      0%, 100% { box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.22), 0 8px 20px rgba(251, 191, 36, 0.22); }
-      50% { box-shadow: 0 0 0 6px rgba(251, 191, 36, 0.32), 0 10px 28px rgba(251, 191, 36, 0.38); }
+      transform: scale(0.93);
+      border-color: #fafafa;
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.2), 0 6px 18px rgba(0, 0, 0, 0.5);
     }
 
     .featured-badge {
       position: absolute;
-      top: -8px;
-      left: 50%;
-      transform: translateX(-50%);
+      top: 8px;
+      left: 10px;
       z-index: 3;
-      background: linear-gradient(90deg, #f59e0b, #fbbf24);
-      color: #1e1b4b;
-      font-size: 0.64rem;
-      font-weight: 800;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      color: #fde68a;
+      font-size: 0.6rem;
+      font-weight: 700;
       letter-spacing: 0.04em;
-      padding: 0.14rem 0.5rem;
-      border-radius: var(--radius-pill);
-      white-space: nowrap;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      text-transform: lowercase;
+      padding: 0.12rem 0.42rem;
+      border-radius: 6px;
       pointer-events: none;
     }
 
     .tile-emoji {
-      font-size: 2.3rem;
+      font-size: 2rem;
       line-height: 1;
-      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
-      transition: transform 0.16s ease, opacity 0.16s ease;
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.35));
     }
 
     .tile-hover-play {
       position: absolute;
       inset: 0;
-      background: rgba(11, 17, 32, 0.52);
+      background: rgba(9, 9, 11, 0.55);
       display: grid;
       place-items: center;
       opacity: 0;
-      transition: opacity 0.16s ease;
+      transition: opacity 0.15s ease;
     }
 
     .tile-btn:hover .tile-hover-play,
@@ -507,93 +529,92 @@
 
     .fav-btn {
       position: absolute;
-      top: 4px;
-      right: 14px;
+      top: 8px;
+      right: 8px;
       z-index: 4;
       width: 26px;
       height: 26px;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.85);
-      color: var(--text-muted);
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-dim);
       display: grid;
       place-items: center;
       cursor: pointer;
-      font-size: 0.78rem;
-      transition: transform 0.14s ease, color 0.15s ease, border-color 0.15s ease;
+      font-size: 0.85rem;
+      transition: transform 0.12s ease, color 0.15s ease, background 0.15s ease;
     }
 
     .fav-btn:hover {
-      transform: scale(1.12);
+      background: rgba(255, 255, 255, 0.08);
       color: #fda4af;
     }
 
     .fav-btn.active {
       color: #f43f5e;
-      border-color: rgba(244, 63, 94, 0.5);
     }
 
     .tile-title {
-      margin-top: 0.55rem;
-      font-size: 0.85rem;
+      margin-top: 0.72rem;
+      font-size: 0.83rem;
       font-weight: 600;
-      color: var(--text-main);
+      color: #f4f4f5;
       line-height: 1.28;
       word-break: break-word;
     }
 
     .tile-meta {
-      margin-top: 0.15rem;
-      font-size: 0.72rem;
-      color: var(--text-muted);
+      margin-top: 0.2rem;
+      font-size: 0.7rem;
+      color: var(--text-dim);
     }
 
     /* Empty State */
     .empty-state {
       display: none;
       text-align: center;
-      padding: 3rem 1rem;
-      border-radius: 18px;
-      background: var(--surface);
-      border: 1px dashed var(--border);
+      padding: 3rem 1.25rem;
+      border-radius: 16px;
+      background: var(--surface-solid);
+      border: 1px dashed rgba(255, 255, 255, 0.14);
       color: var(--text-muted);
+      font-size: 0.9rem;
     }
 
-    .empty-state.visible {
-      display: block;
-    }
+    .empty-state.visible { display: block; }
 
     /* Info Strip */
     .info-section {
-      margin-top: 3rem;
-      padding-top: 2rem;
+      margin-top: 2.75rem;
+      padding-top: 1.75rem;
       border-top: 1px solid var(--border);
     }
 
     .info-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 0.9rem;
+      gap: 0.85rem;
     }
 
     .info-card {
-      background: var(--surface);
+      background: var(--surface-solid);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      border-radius: 14px;
       padding: 1rem 1.1rem;
     }
 
     .info-card h3 {
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: #67e8f9;
-      margin-bottom: 0.35rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #fafafa;
+      margin-bottom: 0.3rem;
     }
 
     .info-card p {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--text-muted);
-      line-height: 1.45;
+      line-height: 1.48;
     }
 
     /* Modal */
@@ -601,25 +622,23 @@
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: rgba(2, 6, 23, 0.72);
-      backdrop-filter: blur(6px);
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(8px);
       display: none;
       place-items: center;
       padding: 1rem;
     }
 
-    .modal-backdrop.open {
-      display: grid;
-    }
+    .modal-backdrop.open { display: grid; }
 
     .modal {
       width: 100%;
-      max-width: 440px;
-      background: var(--surface-solid);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 1.4rem;
-      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+      max-width: 430px;
+      background: #111114;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 1.35rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     }
 
     .modal-header {
@@ -630,76 +649,79 @@
     }
 
     .modal-header h2 {
-      font-size: 1.12rem;
-      font-weight: 700;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #fafafa;
     }
 
     .close-modal {
-      background: transparent;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
       border: none;
       color: var(--text-muted);
-      font-size: 1.3rem;
+      font-size: 1.1rem;
       cursor: pointer;
-      line-height: 1;
-      padding: 0.2rem;
+      display: grid;
+      place-items: center;
     }
+    .close-modal:hover { background: rgba(255, 255, 255, 0.12); color: #fafafa; }
 
-    .form-group {
-      margin-bottom: 0.95rem;
-    }
+    .form-group { margin-bottom: 0.9rem; }
 
     .form-group label {
       display: block;
-      font-size: 0.82rem;
-      font-weight: 600;
+      font-size: 0.78rem;
+      font-weight: 500;
       color: var(--text-muted);
       margin-bottom: 0.35rem;
     }
 
     .form-control {
       width: 100%;
-      padding: 0.62rem 0.8rem;
+      padding: 0.6rem 0.78rem;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: rgba(11, 17, 32, 0.7);
+      background: #0a0a0d;
       color: var(--text-main);
       font-family: inherit;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       outline: none;
     }
 
     .form-control:focus {
-      border-color: var(--cyan);
+      border-color: rgba(255, 255, 255, 0.3);
     }
 
     .emoji-picker {
       display: flex;
-      gap: 0.45rem;
+      gap: 0.4rem;
       flex-wrap: wrap;
     }
 
     .emoji-opt {
       width: 36px;
       height: 36px;
-      border-radius: 10px;
+      border-radius: 9px;
       border: 1px solid var(--border);
-      background: rgba(11, 17, 32, 0.6);
-      font-size: 1.2rem;
+      background: #0a0a0d;
+      font-size: 1.15rem;
       cursor: pointer;
       display: grid;
       place-items: center;
     }
 
     .emoji-opt.active {
-      border-color: var(--cyan);
-      background: rgba(34, 211, 238, 0.2);
+      border-color: #fafafa;
+      background: rgba(255, 255, 255, 0.14);
     }
 
     .modal-footer {
       display: flex;
       justify-content: flex-end;
-      gap: 0.6rem;
-      margin-top: 1.15rem;
+      gap: 0.5rem;
+      margin-top: 1.1rem;
     }
 
     /* Toast */
@@ -709,17 +731,17 @@
       left: 50%;
       transform: translateX(-50%) translateY(16px);
       z-index: 80;
-      background: #0f172a;
-      color: #f8fafc;
-      border: 1px solid rgba(34, 211, 238, 0.45);
-      padding: 0.6rem 1.1rem;
-      border-radius: var(--radius-pill);
-      font-size: 0.84rem;
-      font-weight: 600;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      background: #18181b;
+      color: #fafafa;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 0.55rem 1rem;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      transition: opacity 0.18s ease, transform 0.18s ease;
     }
 
     .toast.show {
@@ -729,37 +751,24 @@
   </style>
 </head>
 <body>
-  <div class="poly-bg" aria-hidden="true">
-    <svg viewBox="0 0 1200 800" preserveAspectRatio="none">
-      <polygon points="0,0 360,0 210,240" fill="#1e293b" />
-      <polygon points="360,0 740,0 520,260" fill="#0f172a" />
-      <polygon points="740,0 1200,0 980,220" fill="#1e293b" />
-      <polygon points="0,0 210,240 0,460" fill="#172554" />
-      <polygon points="210,240 520,260 350,520" fill="#1e1b4b" />
-      <polygon points="520,260 980,220 760,510" fill="#0f172a" />
-      <polygon points="980,220 1200,0 1200,480" fill="#172554" />
-      <polygon points="0,460 350,520 180,800 0,800" fill="#0f172a" />
-      <polygon points="350,520 760,510 580,800 180,800" fill="#1e293b" />
-      <polygon points="760,510 1200,480 1200,800 580,800" fill="#1e1b4b" />
-    </svg>
-  </div>
+  <div class="poly-bg" aria-hidden="true"></div>
 
   <!-- Sticky Top Navbar -->
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand" id="brandHome" role="button" tabindex="0" aria-label="Soundboard Home">
+      <div class="brand" id="brandHome" role="button" tabindex="0" aria-label="BoomBoard Home">
         <div class="brand-icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
             <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
             <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
           </svg>
         </div>
-        <span class="brand-text">SOUNDBOARD</span>
+        <span class="brand-text">BoomBoard<span class="brand-sub">v3.1</span></span>
       </div>
 
       <div class="nav-actions">
-        <button class="pill-btn cyan" id="openUploadBtn" type="button">
+        <button class="pill-btn primary" id="openUploadBtn" type="button">
           <span>+</span> Add Sound
         </button>
         <button class="pill-btn danger" id="stopAllBtn" type="button">
@@ -772,27 +781,28 @@
   <main class="container">
     <!-- Hero -->
     <section class="hero">
+      <div class="hero-badge">cool math games &middot; soundboard</div>
       <h1>Tap. Play. Boom.</h1>
-      <p>Your custom soundboard with real-time voice effects. Play the built-in synth clips or add your own MP3/WAV files.</p>
+      <p>Instant audio clips with real-time voice effects. Tap any pad below or drop in your own MP3, WAV, or OGG files.</p>
 
       <!-- Search + Surprise Me -->
       <div class="search-row">
         <div class="search-wrap">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input id="searchInput" class="search-input" type="text" placeholder="Search sounds…" autocomplete="off" />
+          <input id="searchInput" class="search-input" type="text" placeholder="search sounds..." autocomplete="off" />
           <button id="clearSearchBtn" class="clear-search" type="button" aria-label="Clear search">&times;</button>
         </div>
         <button id="surpriseBtn" class="surprise-btn" type="button">
-          ✨ Surprise Me
+          Surprise Me
         </button>
       </div>
 
       <!-- Voice Effects Bar -->
       <div class="voice-bar" role="group" aria-label="Voice effects">
-        <span class="voice-label">Voice:</span>
+        <span class="voice-label">Voice</span>
         <button class="voice-chip active" data-effect="normal" type="button">Normal</button>
         <button class="voice-chip" data-effect="fast" type="button">Fast</button>
         <button class="voice-chip" data-effect="robot" type="button">Robot</button>
@@ -807,7 +817,7 @@
     <!-- Feed & Playback Controls -->
     <section class="feed-bar">
       <div class="view-tabs" role="tablist">
-        <button class="tab-btn active" data-tab="all" type="button">Home</button>
+        <button class="tab-btn active" data-tab="all" type="button">All</button>
         <button class="tab-btn" data-tab="favorites" type="button">Favorites</button>
         <button class="tab-btn" data-tab="uploads" type="button">My Uploads</button>
       </div>
@@ -823,7 +833,7 @@
     <section id="soundGrid" class="sound-grid" aria-live="polite"></section>
 
     <div id="emptyState" class="empty-state">
-      <p>No sounds yet. Click <strong>+ Add Sound</strong> to load an MP3, WAV, or OGG file, or add your own entries to the <code>sounds</code> list.</p>
+      <p>No sounds match right now. Try clearing your search or click <strong>+ Add Sound</strong> to load an MP3, WAV, or OGG file.</p>
     </div>
 
     <!-- How It Works Cards -->
@@ -831,15 +841,15 @@
       <div class="info-grid">
         <div class="info-card">
           <h3>1. Tap to Play</h3>
-          <p>Click any circular pad for instant playback. Hit <strong>Stop All</strong> anytime to silence active clips.</p>
+          <p>Click any pad for instant playback. Hit <strong>Stop All</strong> anytime to silence active clips.</p>
         </div>
         <div class="info-card">
           <h3>2. Voice Effects</h3>
-          <p>Pick a preset like <strong>Robot</strong>, <strong>Chipmunk</strong>, or <strong>Echo</strong> to transform clips in real time.</p>
+          <p>Switch presets like <strong>Robot</strong>, <strong>Chipmunk</strong>, or <strong>Echo</strong> to transform clips in real time.</p>
         </div>
         <div class="info-card">
           <h3>3. Save Favorites</h3>
-          <p>Click the heart icon on any tile to pin your go-to sounds under the <strong>Favorites</strong> tab.</p>
+          <p>Tap the heart icon on any card to pin your go-to sounds inside the <strong>Favorites</strong> tab.</p>
         </div>
         <div class="info-card">
           <h3>4. Add Your Own</h3>
@@ -863,7 +873,7 @@
         </div>
         <div class="form-group">
           <label for="soundNameInput">Sound Name</label>
-          <input id="soundNameInput" class="form-control" type="text" placeholder="e.g. Victory Airhorn" maxlength="28" required />
+          <input id="soundNameInput" class="form-control" type="text" placeholder="e.g. victory airhorn" maxlength="28" required />
         </div>
         <div class="form-group">
           <label>Pick an Icon</label>
@@ -880,7 +890,7 @@
         </div>
         <div class="modal-footer">
           <button type="button" class="pill-btn" id="cancelUploadBtn">Cancel</button>
-          <button type="submit" class="pill-btn cyan">Add to Board</button>
+          <button type="submit" class="pill-btn primary">Add to Board</button>
         </div>
       </form>
     </div>
@@ -903,20 +913,24 @@
         return audioCtx;
       }
 
-     const sounds = [
-        { id: 'miguel-miguel', title: 'Miguel', emoji: '✌️', bg: 'linear-gradient(135deg, #64748b, #334155)', featured: true, custom: false, url: 'audio/miguel-miguel_Pz1fFxi.mp3' },
-        { id: 'metal-pipe', title: 'Metal Pipe Clang', emoji: '🔧', bg: 'linear-gradient(135deg, #64748b, #334155)', featured: false, custom: false, url: 'audio/metal-pipe-clang.mp3' },
-        { id: 'applepay', title: 'Apple Pay', emoji: '💳', bg: 'linear-gradient(135deg, #10b981, #059669)', featured: false, custom: false, url: 'audio/applepay.mp3' },
-        { id: 'drive-funky', title: 'Funky Ehhhh', emoji: '🚗', bg: 'linear-gradient(135deg, #f59e0b, #d97706)', featured: false, custom: false, url: 'audio/drive-a-funky-ehhhh.mp3' },
-        { id: 'gut-genug', title: 'Du Bist Gut Genug', emoji: '🎵', bg: 'linear-gradient(135deg, #38bdf8, #818cf8)', featured: false, custom: false, url: 'audio/du-bist-gut-genug.mp3' },
-        { id: 'boneless-wing', title: 'Boneless Wing', emoji: '🍗', bg: 'linear-gradient(135deg, #f97316, #ef4444)', featured: false, custom: false, url: 'audio/he-took-a-bite-of-a-boneless-wing-song.mp3' },
-        { id: 'hey-verity', title: "Hey It's Verity", emoji: '👋', bg: 'linear-gradient(135deg, #ec4899, #9333ea)', featured: false, custom: false, url: 'audio/hey-its-me-its-verity.mp3' },
-        { id: 'cant-do-nathan', title: "Can't Do Nathan", emoji: '🎮', bg: 'linear-gradient(135deg, #22d3ee, #0284c7)', featured: false, custom: false, url: 'audio/i-cant-do-nathan.mp3' },
+      const sounds = [
+        { id: 'miguel-miguel', title: 'miguel', emoji: '✌️', bg: 'linear-gradient(135deg, #64748b, #334155)', featured: true, custom: false, url: 'audio/miguel-miguel_Pz1fFxi.mp3' },
+        { id: 'metal-pipe', title: 'metal pipe clang', emoji: '🔧', bg: 'linear-gradient(135deg, #64748b, #334155)', featured: false, custom: false, url: 'audio/metal-pipe-clang.mp3' },
+        { id: 'applepay', title: 'apple pay', emoji: '💳', bg: 'linear-gradient(135deg, #10b981, #059669)', featured: false, custom: false, url: 'audio/applepay.mp3' },
+        { id: 'drive-funky', title: 'funky ehhhh', emoji: '🚗', bg: 'linear-gradient(135deg, #f59e0b, #d97706)', featured: false, custom: false, url: 'audio/drive-a-funky-ehhhh.mp3' },
+        { id: 'gut-genug', title: 'du bist gut genug', emoji: '🎵', bg: 'linear-gradient(135deg, #38bdf8, #818cf8)', featured: false, custom: false, url: 'audio/du-bist-gut-genug.mp3' },
+        { id: 'boneless-wing', title: 'boneless wing', emoji: '🍗', bg: 'linear-gradient(135deg, #f97316, #ef4444)', featured: false, custom: false, url: 'audio/he-took-a-bite-of-a-boneless-wing-song.mp3' },
+        { id: 'hey-verity', title: "hey it's verity", emoji: '👋', bg: 'linear-gradient(135deg, #ec4899, #9333ea)', featured: false, custom: false, url: 'audio/hey-its-me-its-verity.mp3' },
+        { id: 'cant-do-nathan', title: "can't do nathan", emoji: '🎮', bg: 'linear-gradient(135deg, #22d3ee, #0284c7)', featured: false, custom: false, url: 'audio/i-cant-do-nathan.mp3' },
         { id: 'la-peace', title: 'la peace', emoji: '✌️', bg: 'linear-gradient(135deg, #8b5cf6, #6d28d9)', featured: false, custom: false, url: 'audio/kai-cenat-la-peace.mp3' },
-        { id: 'tiki-tiki', title: 'Tiki Tiki Phonk', emoji: '🗿', bg: 'linear-gradient(135deg, #f43f5e, #fb923c)', featured: false, custom: false, url: 'audio/tiki-tiki-phonk.mp3' },
-        { id: 'discor', title: 'Discord Notification', emoji: '💬', bg: 'linear-gradient(135deg, #5865f2, #3b82f6)', featured: false, custom: false, url: 'audio/discor.mp3' },
-        { id: 'huss', title: 'Huss', emoji: '🔥', bg: 'linear-gradient(135deg, #14b8a6, #0f766e)', featured: false, custom: false, url: 'audio/huss.mp3' },
-        { id: 'patrick-jane', title: 'Patrick Jane', emoji: '🕵️', bg: 'linear-gradient(135deg, #eab308, #ca8a04)', featured: false, custom: false, url: 'audio/patrick-jane.mp3' }
+        { id: 'tiki-tiki', title: 'tiki tiki phonk', emoji: '🗿', bg: 'linear-gradient(135deg, #f43f5e, #fb923c)', featured: false, custom: false, url: 'audio/tiki-tiki-phonk.mp3' },
+        { id: 'discor', title: 'discord notification', emoji: '💬', bg: 'linear-gradient(135deg, #5865f2, #3b82f6)', featured: false, custom: false, url: 'audio/discor.mp3' },
+        { id: 'huss', title: 'huss', emoji: '🔥', bg: 'linear-gradient(135deg, #14b8a6, #0f766e)', featured: false, custom: false, url: 'audio/huss.mp3' },
+        { id: 'patrick-jane', title: 'patrick jane', emoji: '🕵️', bg: 'linear-gradient(135deg, #eab308, #ca8a04)', featured: false, custom: false, url: 'audio/patrick-jane.mp3' },
+        { id: 'fahhhh', title: 'fahhhh', emoji: '😱', bg: 'linear-gradient(135deg, #ef4444, #991b1b)', featured: false, custom: false, url: 'audio/VOXScream_Fah scream (ID3591)_BigSoundBank.com.ogg' },
+        { id: 'sybau', title: 'sybau sound', emoji: '🤫', bg: 'linear-gradient(135deg, #71717a, #3f3f46)', featured: false, custom: false, url: 'audio/sybau.mp3' },
+        { id: 'get-out', title: 'get outtt', emoji: '🚪', bg: 'linear-gradient(135deg, #f97316, #b91c1c)', featured: false, custom: false, url: 'audio/get-out-meme.mp3' },
+        { id: 'taco-bell-bong', title: 'taco bell bong', emoji: '🔔', bg: 'linear-gradient(135deg, #a855f7, #6b21a8)', featured: false, custom: false, url: 'audio/taco-bell-bong-meme-mp3.mp3' }
       ];
 
       let favorites = new Set();
@@ -936,7 +950,7 @@
       let searchQuery = '';
       let loopEnabled = false;
       let selectedEmoji = '🎵';
-      const activeNodes = new Map(); // id -> { stop: fn }
+      const activeNodes = new Map();
 
       const soundGrid = document.getElementById('soundGrid');
       const emptyState = document.getElementById('emptyState');
@@ -945,6 +959,10 @@
       const clearSearchBtn = document.getElementById('clearSearchBtn');
       const loopToggleBtn = document.getElementById('loopToggleBtn');
       const toastEl = document.getElementById('toast');
+      const uploadModal = document.getElementById('uploadModal');
+      const uploadForm = document.getElementById('uploadForm');
+      const soundFileInput = document.getElementById('soundFileInput');
+      const soundNameInput = document.getElementById('soundNameInput');
 
       let toastTimer = null;
       function showToast(msg) {
@@ -987,7 +1005,7 @@
 
         if (!sound.buffer && sound.url) {
           try {
-            const res = await fetch(sound.url);
+            const res = await fetch(encodeURI(sound.url));
             if (!res.ok) throw new Error('Fetch failed');
             const arr = await res.arrayBuffer();
             sound.buffer = await ctx.decodeAudioData(arr);
@@ -1045,18 +1063,21 @@
         } else if (currentEffect === 'distort') {
           const shaper = ctx.createWaveShaper();
           shaper.curve = makeDistortionCurve(120);
-          shaper.oversample = '2x';
+          shaper.oversample = '4x';
           lastNode.connect(shaper);
           lastNode = shaper;
         } else if (currentEffect === 'echo') {
           const delay = ctx.createDelay();
-          delay.delayTime.value = 0.22;
+          delay.delayTime.value = 0.24;
           const feedback = ctx.createGain();
           feedback.gain.value = 0.42;
+          const wet = ctx.createGain();
+          wet.gain.value = 0.55;
+          lastNode.connect(delay);
           delay.connect(feedback);
           feedback.connect(delay);
-          lastNode.connect(delay);
-          delay.connect(masterGain);
+          delay.connect(wet);
+          wet.connect(masterGain);
         }
 
         lastNode.connect(masterGain);
@@ -1066,153 +1087,148 @@
         if (btn) btn.classList.add('playing');
 
         let stopped = false;
-        const cleanup = () => {
+        const stopFn = () => {
           if (stopped) return;
           stopped = true;
           try { source.stop(); } catch (e) {}
-          extraStoppers.forEach((fn) => fn());
-          activeNodes.delete(sound.id);
-          const curBtn = document.querySelector(`.tile-btn[data-id="${sound.id}"]`);
-          if (curBtn) curBtn.classList.remove('playing');
+          extraStoppers.forEach(fn => fn());
+          if (btn) btn.classList.remove('playing');
         };
 
-        activeNodes.set(sound.id, { stop: cleanup });
-        source.onended = cleanup;
+        source.onended = () => {
+          if (activeNodes.get(sound.id)?.stop === stopFn) {
+            activeNodes.delete(sound.id);
+          }
+          extraStoppers.forEach(fn => fn());
+          if (btn) btn.classList.remove('playing');
+        };
+
+        activeNodes.set(sound.id, { stop: stopFn });
         source.start(0);
       }
 
       function getFilteredSounds() {
-        return sounds.filter((s) => {
+        const q = searchQuery.trim().toLowerCase();
+        return sounds.filter(s => {
           if (currentTab === 'favorites' && !favorites.has(s.id)) return false;
           if (currentTab === 'uploads' && !s.custom) return false;
-          if (searchQuery && !s.title.toLowerCase().includes(searchQuery)) return false;
+          if (q && !s.title.toLowerCase().includes(q)) return false;
           return true;
         });
       }
 
-      function renderGrid() {
+      function render() {
         const list = getFilteredSounds();
+        soundGrid.innerHTML = '';
         soundCount.textContent = `${list.length} ${list.length === 1 ? 'sound' : 'sounds'}`;
+        emptyState.classList.toggle('visible', list.length === 0);
 
-        if (list.length === 0) {
-          soundGrid.innerHTML = '';
-          emptyState.classList.add('visible');
-          return;
-        }
+        list.forEach(sound => {
+          const card = document.createElement('div');
+          card.className = 'sound-card' + (sound.featured ? ' featured' : '');
 
-        emptyState.classList.remove('visible');
-        soundGrid.innerHTML = list.map((s) => {
-          const isFav = favorites.has(s.id);
-          const isPlaying = activeNodes.has(s.id);
-          return `
-            <article class="sound-card ${s.featured ? 'featured' : ''}">
-              ${s.featured ? '<span class="featured-badge">⭐ FEATURED</span>' : ''}
-              <button class="fav-btn ${isFav ? 'active' : ''}" data-fav="${s.id}" type="button" aria-label="Favorite ${s.title}">
-                ${isFav ? '♥' : '♡'}
-              </button>
-              <button class="tile-btn ${isPlaying ? 'playing' : ''}" data-id="${s.id}" type="button" style="--tile-bg: ${s.bg}">
-                <span class="tile-emoji">${s.emoji}</span>
-                <span class="tile-hover-play">
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="#fff">
-                    <polygon points="6 4 20 12 6 20 6 4"></polygon>
-                  </svg>
-                </span>
-              </button>
-              <div class="tile-title">${s.title}</div>
-              <div class="tile-meta">${s.custom ? 'Uploaded' : 'Built-in'}</div>
-            </article>
+          if (sound.featured) {
+            const badge = document.createElement('span');
+            badge.className = 'featured-badge';
+            badge.textContent = 'Featured';
+            card.appendChild(badge);
+          }
+
+          const favBtn = document.createElement('button');
+          favBtn.type = 'button';
+          favBtn.className = 'fav-btn' + (favorites.has(sound.id) ? ' active' : '');
+          favBtn.setAttribute('aria-label', favorites.has(sound.id) ? 'Remove from favorites' : 'Add to favorites');
+          favBtn.innerHTML = favorites.has(sound.id) ? '&#9829;' : '&#9825;';
+          favBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (favorites.has(sound.id)) {
+              favorites.delete(sound.id);
+              showToast(`Removed "${sound.title}"`);
+            } else {
+              favorites.add(sound.id);
+              showToast(`Saved "${sound.title}"`);
+            }
+            saveFavorites();
+            render();
+          });
+          card.appendChild(favBtn);
+
+          const tileBtn = document.createElement('button');
+          tileBtn.type = 'button';
+          tileBtn.className = 'tile-btn' + (activeNodes.has(sound.id) ? ' playing' : '');
+          tileBtn.dataset.id = sound.id;
+          tileBtn.style.setProperty('--tile-bg', sound.bg || 'linear-gradient(135deg, #27272a, #18181b)');
+          tileBtn.innerHTML = `
+            <span class="tile-emoji">${sound.emoji || '🎵'}</span>
+            <span class="tile-hover-play" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="#fafafa"><polygon points="7 5 20 12 7 19 7 5"></polygon></svg>
+            </span>
           `;
-        }).join('');
+          tileBtn.addEventListener('click', () => playSound(sound));
+          card.appendChild(tileBtn);
+
+          const title = document.createElement('div');
+          title.className = 'tile-title';
+          title.textContent = sound.title;
+          card.appendChild(title);
+
+          const meta = document.createElement('div');
+          meta.className = 'tile-meta';
+          meta.textContent = sound.custom ? 'Uploaded' : 'Audio clip';
+          card.appendChild(meta);
+
+          soundGrid.appendChild(card);
+        });
       }
 
-      // Event Delegation on Sound Grid
-      soundGrid.addEventListener('click', (e) => {
-        const favBtn = e.target.closest('.fav-btn');
-        if (favBtn) {
-          const id = favBtn.dataset.fav;
-          if (favorites.has(id)) {
-            favorites.delete(id);
-          } else {
-            favorites.add(id);
-          }
-          saveFavorites();
-          renderGrid();
-          return;
-        }
-
-        const tileBtn = e.target.closest('.tile-btn');
-        if (tileBtn) {
-          const id = tileBtn.dataset.id;
-          const sound = sounds.find((s) => s.id === id);
-          if (sound) playSound(sound);
-        }
-      });
-
-      // Search
-      searchInput.addEventListener('input', (e) => {
-        searchQuery = e.target.value.trim().toLowerCase();
+      // Events
+      searchInput.addEventListener('input', () => {
+        searchQuery = searchInput.value;
         clearSearchBtn.classList.toggle('visible', searchQuery.length > 0);
-        renderGrid();
+        render();
       });
 
       clearSearchBtn.addEventListener('click', () => {
         searchInput.value = '';
         searchQuery = '';
         clearSearchBtn.classList.remove('visible');
-        renderGrid();
+        searchInput.focus();
+        render();
       });
 
-      // Surprise Me
       document.getElementById('surpriseBtn').addEventListener('click', () => {
-        const pool = getFilteredSounds();
-        const list = pool.length ? pool : sounds;
-        if (!list.length) {
-          showToast('Add a sound first!');
-          return;
-        }
-        const pick = list[Math.floor(Math.random() * list.length)];
-        if (pick) {
-          playSound(pick);
-          showToast(`Playing: ${pick.title}`);
-        }
+        const list = getFilteredSounds();
+        const pool = list.length ? list : sounds;
+        if (!pool.length) return;
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        playSound(pick);
+        showToast(`Playing "${pick.title}"`);
       });
 
-      // Voice Effects
-      document.querySelectorAll('.voice-chip').forEach((chip) => {
+      document.querySelectorAll('.voice-chip').forEach(chip => {
         chip.addEventListener('click', () => {
-          document.querySelectorAll('.voice-chip').forEach((c) => c.classList.remove('active'));
+          document.querySelectorAll('.voice-chip').forEach(c => c.classList.remove('active'));
           chip.classList.add('active');
-          currentEffect = chip.dataset.effect;
-          showToast(`Voice effect: ${chip.textContent}`);
+          currentEffect = chip.dataset.effect || 'normal';
+          showToast(`Voice: ${chip.textContent}`);
         });
       });
 
-      // Tabs
-      document.querySelectorAll('.tab-btn').forEach((tab) => {
+      document.querySelectorAll('.tab-btn').forEach(tab => {
         tab.addEventListener('click', () => {
-          document.querySelectorAll('.tab-btn').forEach((t) => t.classList.remove('active'));
+          document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
           tab.classList.add('active');
-          currentTab = tab.dataset.tab;
-          renderGrid();
+          currentTab = tab.dataset.tab || 'all';
+          render();
         });
       });
 
-      // Brand Home Reset
-      document.getElementById('brandHome').addEventListener('click', () => {
-        currentTab = 'all';
-        searchInput.value = '';
-        searchQuery = '';
-        clearSearchBtn.classList.remove('visible');
-        document.querySelectorAll('.tab-btn').forEach((t) => t.classList.toggle('active', t.dataset.tab === 'all'));
-        renderGrid();
-      });
-
-      // Loop Toggle & Stop All
       loopToggleBtn.addEventListener('click', () => {
         loopEnabled = !loopEnabled;
-        loopToggleBtn.textContent = `Loop: ${loopEnabled ? 'On' : 'Off'}`;
         loopToggleBtn.classList.toggle('active', loopEnabled);
         loopToggleBtn.setAttribute('aria-pressed', String(loopEnabled));
+        loopToggleBtn.textContent = loopEnabled ? 'Loop: On' : 'Loop: Off';
+        showToast(loopEnabled ? 'Loop enabled' : 'Loop disabled');
       });
 
       document.getElementById('stopAllBtn').addEventListener('click', () => {
@@ -1220,78 +1236,70 @@
         showToast('Stopped all sounds');
       });
 
-      // Upload Modal
-      const uploadModal = document.getElementById('uploadModal');
-      const openUploadBtn = document.getElementById('openUploadBtn');
-      const closeModalBtn = document.getElementById('closeModalBtn');
-      const cancelUploadBtn = document.getElementById('cancelUploadBtn');
-      const uploadForm = document.getElementById('uploadForm');
-      const soundFileInput = document.getElementById('soundFileInput');
-      const soundNameInput = document.getElementById('soundNameInput');
+      document.getElementById('brandHome').addEventListener('click', () => {
+        currentTab = 'all';
+        searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.remove('visible');
+        document.querySelectorAll('.tab-btn').forEach(t => t.classList.toggle('active', t.dataset.tab === 'all'));
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
 
-      function closeUploadModal() {
+      // Modal logic
+      function openModal() {
+        uploadModal.classList.add('open');
+        soundNameInput.focus();
+      }
+      function closeModal() {
         uploadModal.classList.remove('open');
         uploadForm.reset();
       }
 
-      openUploadBtn.addEventListener('click', () => uploadModal.classList.add('open'));
-      closeModalBtn.addEventListener('click', closeUploadModal);
-      cancelUploadBtn.addEventListener('click', closeUploadModal);
+      document.getElementById('openUploadBtn').addEventListener('click', openModal);
+      document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+      document.getElementById('cancelUploadBtn').addEventListener('click', closeModal);
       uploadModal.addEventListener('click', (e) => {
-        if (e.target === uploadModal) closeUploadModal();
+        if (e.target === uploadModal) closeModal();
       });
 
-      soundFileInput.addEventListener('change', () => {
-        const file = soundFileInput.files[0];
-        if (file && !soundNameInput.value.trim()) {
-          soundNameInput.value = file.name.replace(/\.[^/.]+$/, '').slice(0, 28);
-        }
+      document.querySelectorAll('.emoji-opt').forEach(opt => {
+        opt.addEventListener('click', () => {
+          document.querySelectorAll('.emoji-opt').forEach(o => o.classList.remove('active'));
+          opt.classList.add('active');
+          selectedEmoji = opt.dataset.emoji || '🎵';
+        });
       });
-
-      document.getElementById('emojiPicker').addEventListener('click', (e) => {
-        const opt = e.target.closest('.emoji-opt');
-        if (!opt) return;
-        document.querySelectorAll('.emoji-opt').forEach((b) => b.classList.remove('active'));
-        opt.classList.add('active');
-        selectedEmoji = opt.dataset.emoji;
-      });
-
-      const customGradients = [
-        'linear-gradient(135deg, #22d3ee, #3b82f6)',
-        'linear-gradient(135deg, #a855f7, #ec4899)',
-        'linear-gradient(135deg, #f97316, #ef4444)',
-        'linear-gradient(135deg, #10b981, #14b8a6)'
-      ];
 
       uploadForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const file = soundFileInput.files[0];
-        const name = soundNameInput.value.trim();
-        if (!file || !name) return;
+        const file = soundFileInput.files && soundFileInput.files[0];
+        const title = soundNameInput.value.trim();
+        if (!file || !title) return;
 
         try {
           const ctx = getAudioContext();
-          const arrayBuffer = await file.arrayBuffer();
-          const decoded = await ctx.decodeAudioData(arrayBuffer);
-          const id = 'custom_' + Date.now();
+          const arr = await file.arrayBuffer();
+          const buffer = await ctx.decodeAudioData(arr);
+          const id = 'custom-' + Date.now();
           sounds.unshift({
             id,
-            title: name,
+            title,
             emoji: selectedEmoji,
-            bg: customGradients[sounds.length % customGradients.length],
+            bg: 'linear-gradient(135deg, #3f3f46, #18181b)',
             featured: false,
             custom: true,
-            buffer: decoded
+            buffer
           });
-          closeUploadModal();
-          renderGrid();
-          showToast(`Added "${name}" to board!`);
+          closeModal();
+          render();
+          showToast(`Added "${title}"`);
         } catch (err) {
-          showToast('Could not decode that audio file.');
+          showToast('Could not decode audio file');
         }
       });
 
-      renderGrid();
+      render();
     })();
   </script>
 </body>
